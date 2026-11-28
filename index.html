@@ -233,16 +233,16 @@ const ZONES = [
  ["power","電力分站","黃光預告通電行道","live"],
 ];
 const STAGES = [
- ["coat runner coat","runner eel coat","coat patrol eel","patrol eel runner"],
- ["runner coat runner","welder patrol eel","patrol hauler runner","shield welder medic"],
- ["thrower lancer patrol","eel hauler runner","shield thrower medic","lancer welder bruiser"],
- ["runner skater elite","thrower spark patrol","skater runner lancer","elite welder medic"],
- ["demo spark shield","chemist thrower patrol","hauler demo medic","bulwark bruiser elite"],
- ["bulwark patrol shield","marshal thrower hauler","shield bruiser medic","warden demo bruiser"],
- ["skater runner chemist","thrower medic eel","spark demo lancer","marshal elite bulwark"],
- ["bruiser welder demo","chemist hauler marshal","thrower elite bulwark","lancer skater demo"],
- ["elite runner lancer","eel chemist spark","bulwark demo marshal","warden skater shield"],
- ["patrol demo marshal","lancer welder bruiser","bulwark elite chemist","boss spark runner medic"],
+ ["coat runner coat eel","runner eel coat runner","coat patrol eel coat","patrol eel runner patrol"],
+ ["runner coat runner eel","welder patrol eel coat","patrol hauler runner welder","shield welder medic runner"],
+ ["thrower lancer patrol coat","eel hauler runner patrol","shield thrower medic eel","lancer welder bruiser patrol"],
+ ["runner skater elite eel patrol","thrower spark patrol runner welder","skater runner lancer hauler coat","elite welder medic eel patrol"],
+ ["demo spark shield lancer coat","chemist thrower patrol skater spark","hauler demo medic eel shield","bulwark bruiser elite welder runner"],
+ ["bulwark patrol shield runner hauler","marshal thrower hauler welder eel","shield bruiser medic lancer demo","warden demo bruiser patrol skater"],
+ ["skater runner chemist eel patrol","thrower medic eel shield hauler","spark demo lancer welder runner","marshal elite bulwark skater chemist"],
+ ["bruiser welder demo hauler runner eel","chemist hauler marshal patrol spark skater","thrower elite bulwark runner chemist shield","lancer skater demo elite welder hauler"],
+ ["elite runner lancer patrol eel thrower","eel chemist spark skater shield hauler","bulwark demo marshal welder elite runner","warden skater shield demo lancer spark"],
+ ["patrol demo marshal elite hauler eel","lancer welder bruiser skater shield patrol","bulwark elite chemist spark medic hauler","boss spark runner medic lancer demo"],
 ].map((sectors,i)=>{
   const [map,name,,hazard] = ZONES[i%ZONES.length];
   return {map,name:i===9?"熔爐核心":i>=5?name+"・深區":name,
@@ -600,8 +600,10 @@ class Yard extends Phaser.Scene {
   }
 
   spawnReinforcement() {
-    const alive = this.people.filter(f => f !== this.hero && f.hp > 0).length;
-    if (!this.engaged || !this.reinforcements.length || this.clock < this.spawnAt || alive >= 3) return;
+    if (!this.engaged || !this.reinforcements.length || this.clock < this.spawnAt) return;
+    const alive = this.people.filter(f => f.enemy && f.hp > 0).length;
+    const capacity = this.stageIndex < 3 ? 3 : this.stageIndex < 7 ? 4 : 5;
+    if (alive >= capacity) return;
     const tag = this.reinforcements.shift();
     const index = this.arrivals++;
     const fromLeft = index > 0 && (index+this.stageIndex+this.sector)%3===2;
@@ -613,7 +615,7 @@ class Yard extends Phaser.Scene {
     const foe = this.addFighter("enemy",entry,y,fromLeft?1:-1,hp,tag);
     foe.recovery = this.clock+550;
     foe.supportAt = this.clock+2100;
-    this.spawnAt = this.clock+1450;
+    this.spawnAt = this.clock + (this.arrivals % 3 === 0 ? 1450 : 1050);
     this.effect("slash",foe.x,y-44,data.color,70,190,foe.face);
   }
 
